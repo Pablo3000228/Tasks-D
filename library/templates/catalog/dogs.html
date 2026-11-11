@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Фотографии собак</title>
+</head>
+<body>
+    <h1>Фотографии собак</h1>
+
+    <form method="get">
+        <label for="breeds">Введи породы через запятую:</label>
+
+        <input
+            id="breeds"
+            type="text"
+            name="breeds"
+            value="{{ entered_breeds }}"
+            placeholder="african, chow, dingo"
+            required
+        >
+
+        <button type="submit">Показать фотографии</button>
+    </form>
+
+    {% for error in errors %}
+        <p>{{ error }}</p>
+    {% endfor %}
+
+    {% if images %}
+        <h2>Фотографии выбранных пород</h2>
+
+        {% for image in images %}
+            <article>
+                <h3>{{ image.breed }}</h3>
+                <img
+                    src="{{ image.url }}"
+                    alt="Собака породы {{ image.breed }}"
+                    width="300"
+                >
+            </article>
+        {% endfor %}
+    {% endif %}
+
+    <h2>Доступные породы</h2>
+
+    <ol>
+        {% for breed in breeds %}
+            <li>{{ breed }}</li>
+        {% empty %}
+            <li>Список пород недоступен.</li>
+        {% endfor %}
+    </ol>
+</body>
+</html>
