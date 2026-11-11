@@ -1,0 +1,13 @@
+<h3>{{ pokemon.name }}</h3>
+
+{% if pokemon.image %}
+    <img src="{{ pokemon.image }}" alt="{{ pokemon.name }}" width="150">
+{% endif %}
+
+<p>Типы: {{ pokemon.types|join:", " }}</p>
+<p>Способности: {{ pokemon.abilities|join:", " }}</p>
+<p>Рост: {{ pokemon.height }} м</p>
+<p>Вес: {{ pokemon.weight }} кг</p>
+<p>Здоровье: {{ pokemon.hp }}</p>
+<p>Атака: {{ pokemon.attack }}</p>
+<p>Защита: {{ pokemon.defense }}</p>

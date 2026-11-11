@@ -1,4 +1,6 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
+from django.contrib import messages
+from .pokemon_service import get_pokemon, train_battle
 import requests
 
 # Create your views here.
@@ -73,3 +75,86 @@ def dogs(request):
     return render(request, "catalog/dogs.html", {
         "breeds": breeds, "images": images, "errors": errors, "entered_breeds": entered_breeds
     })
+
+
+def pokemon_team(request):
+    team = request.session.get("pokemon_team", {})
+    found = None
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+        name = request.POST.get("name", "").strip().lower()
+
+        if action == "add":
+            try:
+                pokemon = team.get(name)
+
+                if pokemon is None:
+                    pokemon = get_pokemon(name)
+
+                # Используем имя из API, чтобы не создавать дубликаты.
+                canonical_name = pokemon["name"]
+
+                if canonical_name in team:
+                    messages.info(request, "Этот покемон уже в команде.")
+                else:
+                    team[canonical_name] = pokemon
+                    request.session["pokemon_team"] = team
+                    messages.success(
+                        request,
+                        f"{canonical_name} добавлен в команду.",
+                    )
+
+            except ValueError as error:
+                messages.error(request, str(error))
+            except requests.RequestException:
+                messages.error(request, "Не удалось связаться с PokéAPI.")
+
+        elif action == "remove":
+            if name in team:
+                del team[name]
+                request.session["pokemon_team"] = team
+                messages.success(request, f"{name} удалён из команды.")
+            else:
+                messages.error(request, "Такого покемона нет в команде.")
+
+        elif action == "battle":
+            first_name = request.POST.get("first", "")
+            second_name = request.POST.get("second", "")
+
+            if first_name not in team or second_name not in team:
+                messages.error(request, "Выбери двух участников команды.")
+            elif first_name == second_name:
+                messages.error(request, "Выбери разных покемонов.")
+            else:
+                result = train_battle(
+                    team[first_name],
+                    team[second_name],
+                )
+                messages.info(request, result)
+
+        return redirect("pokemon_team")
+
+    query = request.GET.get("name", "").strip().lower()
+
+    if query:
+        try:
+            found = team.get(query)
+
+            if found is None:
+                found = get_pokemon(query)
+
+        except ValueError as error:
+            messages.error(request, str(error))
+        except requests.RequestException:
+            messages.error(request, "Не удалось связаться с PokéAPI.")
+
+    return render(
+        request,
+        "catalog/pokemon_team.html",
+        {
+            "team": list(team.values()),
+            "found": found,
+            "query": query,
+        },
+    )

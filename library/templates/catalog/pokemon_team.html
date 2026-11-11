@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Команда Pokémon</title>
+</head>
+<body>
+    <h1>Команда Pokémon</h1>
+
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
+
+    <h2>Поиск покемона</h2>
+
+    <form method="get" action="{% url 'pokemon_team' %}">
+        <input
+            type="text"
+            name="name"
+            value="{{ query }}"
+            placeholder="Например, pikachu"
+            required
+        >
+        <button type="submit">Найти</button>
+    </form>
+
+    {% if found %}
+        <section>
+            <h2>Результат поиска</h2>
+
+            {% include "catalog/pokemon_card.html" with pokemon=found %}
+
+            <form method="post" action="{% url 'pokemon_team' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add">
+                <input type="hidden" name="name" value="{{ found.name }}">
+                <button type="submit">Добавить в команду</button>
+            </form>
+        </section>
+    {% endif %}
+
+    <h2>Моя команда</h2>
+
+    {% for pokemon in team %}
+        <article>
+            {% include "catalog/pokemon_card.html" with pokemon=pokemon %}
+
+            <form method="post" action="{% url 'pokemon_team' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="remove">
+                <input type="hidden" name="name" value="{{ pokemon.name }}">
+                <button type="submit">Удалить</button>
+            </form>
+        </article>
+        <hr>
+    {% empty %}
+        <p>Команда пока пустая. Найди и добавь покемона.</p>
+    {% endfor %}
+
+    <h2>Тренировочный бой</h2>
+
+    {% if team|length >= 2 %}
+        <form method="post" action="{% url 'pokemon_team' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="battle">
+
+            <label for="first">Первый участник:</label>
+            <select name="first" id="first">
+                {% for pokemon in team %}
+                    <option value="{{ pokemon.name }}">
+                        {{ pokemon.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label for="second">Второй участник:</label>
+            <select name="second" id="second">
+                {% for pokemon in team %}
+                    <option value="{{ pokemon.name }}">
+                        {{ pokemon.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Провести бой</button>
+        </form>
+    {% else %}
+        <p>Для боя добавь хотя бы двух покемонов.</p>
+    {% endif %}
+</body>
+</html>
