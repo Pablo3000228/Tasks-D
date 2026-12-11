@@ -21,6 +21,8 @@ from catalog import views
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('book/', views.book_detail, name="book_detail"),
+    path('books/', views.book_list, name="book_list"),
+    path('books/<slug:slug>/', views.book_detail, name="book_detail_by_slug"),
     path('dogs/', views.dogs, name="dogs"),
     path('team/', views.pokemon_team, name="pokemon_team"),
 ]

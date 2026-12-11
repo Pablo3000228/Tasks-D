@@ -1,15 +1,20 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>{{ book.title }}</title>
-</head>
-<body>
-    <h1>{{ book.title }}</h1>
+{% extends 'base.html' %}
+{% load custom_filters %}
 
-    <p>Автор: {{ book.author }}</p>
-    <p>Год публикации: {{ book.year }}</p>
+{% block title %}{{ book.title }} | Библиотека{% endblock %}
 
-    <h2>Описание</h2>
-    <p>{{ book.description }}</p>
-</body>
-</html>
+{% block content %}
+    <a class="back-link" href="{% url 'book_list' %}">← К списку книг</a>
+    <article class="book-card">
+        <h1>{{ book.title }}</h1>
+        <dl class="book-meta">
+            <dt>Автор</dt>
+            <dd>{{ book.author }}</dd>
+            <dt>Год публикации</dt>
+            <dd>{{ book.year }}</dd>
+        </dl>
+        <h2>Описание</h2>
+        <p>{{ book.description }}</p>
+        <p class="price">Цена: {{ book.price|format_currency }}</p>
+    </article>
+{% endblock %}

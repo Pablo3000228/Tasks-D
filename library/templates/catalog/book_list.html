@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+
+{% block title %}Список книг | Библиотека{% endblock %}
+
+{% block content %}
+    <h1>Список книг</h1>
+    <ul class="book-list">
+        {% for slug, book in books.items %}
+            <li class="book-card">
+                <h2><a href="{% url 'book_detail_by_slug' slug %}">{{ book.title }}</a></h2>
+                <p>{{ book.author }} · {{ book.year }}</p>
+                <p class="price">{{ book.price|format_currency }}</p>
+            </li>
+        {% empty %}
+            <li>Книг пока нет.</li>
+        {% endfor %}
+    </ul>
+{% endblock %}

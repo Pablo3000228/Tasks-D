@@ -1,16 +1,20 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
+from django.http import Http404
+from .books import BOOKS
 from .pokemon_service import get_pokemon, train_battle
 import requests
 
 # Create your views here.
-def book_detail(request):
-    book = {
-        "title": "Мастер и Маргарита",
-        "author": "Михаил Булгаков",
-        "year": 1967,
-        "description": "Роман, в котором переплетаются несколько сюжетных линий.",
-    }
+def book_list(request):
+    return render(request, "catalog/book_list.html", {"books": BOOKS})
+
+
+def book_detail(request, slug="master-i-margarita"):
+    try:
+        book = BOOKS[slug]
+    except KeyError:
+        raise Http404("Книга не найдена.") from None
 
     return render(request, "catalog/book_detail.html", {"book": book})
 
