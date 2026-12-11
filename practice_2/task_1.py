@@ -1,40 +1,42 @@
-"""
-Шифр Цезаря для русского и английского текста.
+"""Шифр Цезаря для русского и английского текста."""
 
-Сдвигает каждую букву на step позиций по алфавиту по кругу
-(после последней буквы снова идёт первая). Регистр сохраняется,
-пробелы, цифры и знаки препинания не меняются.
+ALPHABETS = (
+    "abcdefghijklmnopqrstuvwxyz",
+    "абвгдеёжзийклмнопрстуфхцчшщъыьэюя",
+)
 
-Input:
-    lang - 1 (русский, 32 буквы без «ё») или 2 (английский, 26 букв);
-    text - строка для обработки;
-    func - 1 (зашифровать, сдвиг +step) или 2 (расшифровать, сдвиг -step).
 
-Output:
-    результат печатается в консоль.
+def shift_letter(letter: str, step: int) -> str:
+    """Выбрать алфавит по букве и сдвинуть её, сохранив регистр."""
+    for alphabet in ALPHABETS:
+        for letters in (alphabet, alphabet.upper()):
+            if letter in letters:
+                position = (letters.index(letter) + step) % len(letters)
+                return letters[position]
+    return letter
 
-Example (step = 3):
-    "Hello, World!" -> "Khoor, Zruog!"
-"""
 
-step = int(input("Введите шаг: "))
-lang = input("Выберите язык (1-русский, 2-английский): ")
-text = input("Введите текст: ")
+def caesar_cipher(text: str, step: int, *, decrypt: bool = False) -> str:
+    """Сдвинуть буквы текста; при расшифровке применить обратный сдвиг."""
+    shift = -step if decrypt else step
+    return "".join(shift_letter(letter, shift) for letter in text)
 
-lang_len = 32 if lang == "1" else 26
-first = "а" if lang == "1" else "a"
 
-func = input("Что делаем? (1-расшифровываем, 2-дешифруем): ")
-flag = True if func == "1" else False
+def main() -> None:
+    try:
+        step = int(input("Введите шаг: "))
+    except ValueError:
+        print("Шаг должен быть целым числом.")
+        return
 
-res = ""
+    text = input("Введите текст: ")
+    mode = input("Что делаем? (1 — шифруем, 2 — расшифровываем): ").strip()
+    if mode not in ("1", "2"):
+        print("Выберите 1 или 2.")
+        return
 
-for el in text:
-    if el.isalpha():
-        f = first.upper() if el.isupper() else first
-        i = ord(el) - ord(f)
-        i = (i + step) % lang_len if flag else (i - step) % lang_len
-        res += chr(i + ord(f))
-    else:
-        res += el
-print(res)
+    print(caesar_cipher(text, step, decrypt=mode == "2"))
+
+
+if __name__ == "__main__":
+    main()
